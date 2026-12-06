@@ -1,0 +1,64 @@
+{
+  "name": "Dan Media",
+  "description": "MCP servers of Dan Media (דן מדיה), a Shopify agency in Israel.",
+  "websiteUrl": "https://danmedia.co.il",
+  "documentation": "https://danmedia.co.il/developers",
+  "icons": [
+    {
+      "src": "https://danmedia.co.il/assets/brand/favicon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "mcpServers": [
+    {
+      "name": "il.co.danmedia/mcp",
+      "title": "Dan Media (Shopify agency, Israel)",
+      "description": "Dan Media Shopify agency: services, prices, case studies, site search and project inquiries.",
+      "version": "1.0.0",
+      "url": "https://danmedia.co.il/mcp",
+      "transport": "streamable-http",
+      "serverCard": "https://danmedia.co.il/mcp/server-card",
+      "tools": [
+        "search_site",
+        "get_pricing",
+        "list_services",
+        "get_case_studies",
+        "submit_project_inquiry"
+      ],
+      "icons": [
+        {
+          "src": "https://danmedia.co.il/assets/brand/favicon-192.png",
+          "mimeType": "image/png",
+          "sizes": [
+            "192x192"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "il.co.danmedia/docs",
+      "title": "Dan Media guides",
+      "description": "Search and read Dan Media's Shopify guides for Israeli merchants.",
+      "version": "1.0.0",
+      "url": "https://danmedia.co.il/mcp/docs",
+      "transport": "streamable-http",
+      "serverCard": "https://danmedia.co.il/mcp/docs/server-card",
+      "tools": [
+        "search_docs",
+        "get_page"
+      ],
+      "icons": [
+        {
+          "src": "https://danmedia.co.il/assets/brand/favicon-192.png",
+          "mimeType": "image/png",
+          "sizes": [
+            "192x192"
+          ]
+        }
+      ]
+    }
+  ]
+}

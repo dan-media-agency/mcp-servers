@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "il.co.danmedia/mcp",
+  "title": "Dan Media (Shopify agency, Israel)",
+  "description": "Dan Media Shopify agency: services, prices, case studies, site search and project inquiries.",
+  "version": "1.0.0",
+  "websiteUrl": "https://danmedia.co.il/developers",
+  "icons": [
+    {
+      "src": "https://danmedia.co.il/assets/brand/favicon-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://danmedia.co.il/mcp"
+    }
+  ]
+}

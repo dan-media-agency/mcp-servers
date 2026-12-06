@@ -1,0 +1,68 @@
+# Dan Media MCP servers
+
+Public, remote [Model Context Protocol](https://modelcontextprotocol.io) servers for **[Dan Media](https://danmedia.co.il)**, a Shopify agency in Israel (store builds, migrations, B2B, Checkout Extensions and AI-agent readiness).
+
+Free and open: no API key, no sign-up, no OAuth. Transport: Streamable HTTP (stateless JSON-RPC 2.0).
+
+| Server | Endpoint | What it does |
+|---|---|---|
+| Product | `https://danmedia.co.il/mcp` | Services, prices, case studies, site search, project inquiries |
+| Docs | `https://danmedia.co.il/mcp/docs` | Search and read the site's Shopify guides as Markdown |
+
+## Tools
+
+**Product server (`/mcp`)**
+
+- `search_site`: search danmedia.co.il pages and blog posts
+- `get_pricing`: published starting prices (ILS, before VAT)
+- `list_services`: the agency's services
+- `get_case_studies`: client projects and results
+- `submit_project_inquiry`: send a project inquiry to the agency (supports `dry_run: true` for testing without sending anything)
+
+**Docs server (`/mcp/docs`)**
+
+- `search_docs`: search the guides (Hebrew and English queries)
+- `get_page`: fetch any page of the site as clean Markdown
+
+Resources: `llms.txt` and `llms-full.txt`.
+
+## Connect
+
+Claude Code:
+
+```bash
+claude mcp add --transport http danmedia https://danmedia.co.il/mcp
+claude mcp add --transport http danmedia-docs https://danmedia.co.il/mcp/docs
+```
+
+Any MCP client (JSON config):
+
+```json
+{
+  "mcpServers": {
+    "danmedia": { "type": "http", "url": "https://danmedia.co.il/mcp" },
+    "danmedia-docs": { "type": "http", "url": "https://danmedia.co.il/mcp/docs" }
+  }
+}
+```
+
+## Try it with curl
+
+```bash
+curl -s https://danmedia.co.il/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+## Discovery
+
+- Server card: https://danmedia.co.il/.well-known/mcp/server-card.json
+- MCP manifest: https://danmedia.co.il/.well-known/mcp.json
+- Agent catalog: https://danmedia.co.il/.well-known/ai-catalog.json
+- Site index for AI agents: https://danmedia.co.il/llms.txt
+
+This repository holds copies of the public metadata files: `server-json/` (entries for the official MCP Registry, namespace `il.co.danmedia`) and `server-cards/`. The servers themselves run on the website.
+
+## Contact
+
+hello@danmedia.co.il · [danmedia.co.il](https://danmedia.co.il) · [LinkedIn](https://www.linkedin.com/company/dan-media-shopify-agency) · [Instagram](https://www.instagram.com/danmedia.agency/)
