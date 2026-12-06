@@ -3,8 +3,12 @@
   "name": "il.co.danmedia/docs",
   "title": "Dan Media guides",
   "description": "Search and read Dan Media's Shopify guides for Israeli merchants.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://danmedia.co.il/developers",
+  "repository": {
+    "url": "https://github.com/dan-media-agency/mcp-servers",
+    "source": "github"
+  },
   "icons": [
     {
       "src": "https://danmedia.co.il/assets/brand/favicon-192.png",
