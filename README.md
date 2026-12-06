@@ -8,6 +8,11 @@ Free and open: no API key, no sign-up, no OAuth. Transport: Streamable HTTP (sta
 |---|---|---|
 | Product | `https://danmedia.co.il/mcp` | Services, prices, case studies, site search, project inquiries |
 | Docs | `https://danmedia.co.il/mcp/docs` | Search and read the site's Shopify guides as Markdown |
+| Sandbox | `https://danmedia.co.il/mcp/sandbox` | Same tools as the product server; `submit_project_inquiry` never sends anything |
+
+Developer page: https://danmedia.co.il/developers
+
+Official MCP Registry: [`il.co.danmedia/mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=il.co.danmedia) and `il.co.danmedia/docs`.
 
 ## Tools
 
@@ -61,7 +66,7 @@ curl -s https://danmedia.co.il/mcp \
 - Agent catalog: https://danmedia.co.il/.well-known/ai-catalog.json
 - Site index for AI agents: https://danmedia.co.il/llms.txt
 
-This repository holds copies of the public metadata files: `server-json/` (entries for the official MCP Registry, namespace `il.co.danmedia`) and `server-cards/`. The servers themselves run on the website.
+This repository holds copies of the public metadata files: `server-json/` (the entries published to the official MCP Registry, namespace `il.co.danmedia`) and `server-cards/`. The servers themselves run on the website.
 
 ## Contact
 
