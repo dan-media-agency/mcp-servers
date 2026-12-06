@@ -12,6 +12,17 @@ Free and open: no API key, no sign-up, no OAuth. Transport: Streamable HTTP (sta
 
 Developer page: https://danmedia.co.il/developers
 
+## REST API
+
+The same data and actions as a plain JSON REST API, free and without an API key. OpenAPI 3.1: https://danmedia.co.il/openapi.json (a copy is in [`openapi.json`](openapi.json)).
+
+- Production: `https://danmedia.co.il/api/v1` (`GET /services`, `GET /pricing`, `GET /case-studies`, `GET /search?q=`, `GET /docs/search?q=`, `GET /pages?path=`, `POST /inquiries`)
+- Sandbox: `https://danmedia.co.il/api/sandbox/v1` (same endpoints; `POST /inquiries` never sends anything)
+
+```bash
+curl -s 'https://danmedia.co.il/api/v1/pricing?service=migration'
+```
+
 Official MCP Registry: [`il.co.danmedia/mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=il.co.danmedia) and `il.co.danmedia/docs`.
 
 ## Tools
