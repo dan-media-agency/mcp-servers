@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Dan Media API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Services, prices, case studies, site and guide search, and project inquiries for Dan Media, a Shopify agency in Israel.",
-    "description": "Public REST API of Dan Media (דן מדיה), a Shopify agency in Israel. Free and open: no API key, sign-up or OAuth. JSON in and out, CORS enabled.\n\nTest environment: the sandbox server (/api/sandbox/v1) has the same endpoints, but POST /inquiries never sends anything; on the production server, `\"dry_run\": true` does the same.\n\nPOST /inquiries contacts a real business: show the user the exact details and get their confirmation before sending.\n\nThe same capabilities are available as MCP servers: https://danmedia.co.il/mcp and https://danmedia.co.il/mcp/docs.",
+    "description": "Public REST API of Dan Media (דן מדיה), a Shopify agency in Israel. Free and open: no API key, sign-up or OAuth (see /.well-known/oauth-protected-resource). JSON in and out, CORS enabled.\n\n**Rate limits:** 120 requests per 60 seconds per client, and 5 real inquiry sends per 60 seconds. Every response carries RateLimit-Policy; over the limit you get 429 with Retry-After.\n\n**Idempotency:** send an Idempotency-Key header with POST /inquiries. Retries with the same key and body replay the first response for 24 hours (Idempotent-Replayed: true); the same key with a different body gets 422.\n\n**Async jobs:** send Prefer: respond-async with POST /inquiries to get 202 Accepted and a job URL in Location; GET /jobs/{job_id} until it has finished.\n\n**Pagination:** list and search endpoints take limit and cursor and return next_cursor (null on the last page) and a Link rel=\"next\" header.\n\n**Test environment:** the sandbox server (/api/sandbox/v1) has the same endpoints, but POST /inquiries never sends anything; on the production server, \"dry_run\": true does the same.\n\n**Versioning and deprecation:** /api/v1 is stable and nothing is deprecated. If an endpoint is ever retired it will carry Deprecation and Sunset headers (RFC 9745, RFC 8594) at least 6 months before removal; every response links to the policy with Link rel=\"sunset\" (https://danmedia.co.il/developers#lifecycle).\n\nPOST /inquiries contacts a real business: show the user the exact details and get their confirmation before sending.\n\nThe same capabilities are available as MCP servers (https://danmedia.co.il/mcp and https://danmedia.co.il/mcp/docs) and as an NLWeb endpoint (/ask). Every page is also available as Markdown: send Accept: text/markdown, or add .md to the path (for example /pricing.md).",
     "contact": {
       "name": "Dan Media",
       "url": "https://danmedia.co.il/developers",
@@ -13,6 +13,11 @@
     "termsOfService": "https://danmedia.co.il/developers",
     "x-logo": {
       "url": "https://danmedia.co.il/assets/brand/favicon-192.png"
+    },
+    "x-lifecycle": {
+      "status": "stable",
+      "deprecation_policy": "https://danmedia.co.il/developers#lifecycle",
+      "minimum_notice_days": 180
     }
   },
   "externalDocs": {
@@ -44,6 +49,14 @@
       "description": "Send a project inquiry to Dan Media."
     },
     {
+      "name": "Jobs",
+      "description": "Asynchronous job status."
+    },
+    {
+      "name": "NLWeb",
+      "description": "Natural-language queries (NLWeb protocol)."
+    },
+    {
       "name": "Meta",
       "description": "About the API."
     }
@@ -53,13 +66,21 @@
       "get": {
         "operationId": "listServices",
         "summary": "List Dan Media services",
-        "description": "List every service Dan Media offers (store builds, migrations, themes, apps and checkout, Israeli integrations, automations, SEO and AEO), each with a short summary and a link, plus contact details. Use it to see what the agency does before recommending a service; use GET /pricing for prices.",
+        "description": "List every service Dan Media offers (store builds, migrations, themes, apps and checkout, Israeli integrations, automations, SEO and AEO), each with a short summary and a link, plus contact details. Use it to see what the agency does before recommending a service; use GET /pricing for prices. Paginated with limit and cursor: follow next_cursor (or the Link rel=\"next\" header) until it is null.",
         "tags": [
           "Agency"
         ],
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -128,11 +149,19 @@
                         "whatsapp",
                         "contact_page"
                       ]
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque cursor for the next page; pass it as the cursor parameter. null on the last page."
                     }
                   },
                   "required": [
                     "services",
-                    "contact"
+                    "contact",
+                    "next_cursor"
                   ]
                 }
               }
@@ -140,9 +169,28 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
-        "parameters": []
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, from 1 to 50. Defaults to 50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ]
       }
     },
     "/pricing": {
@@ -156,6 +204,14 @@
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -231,6 +287,9 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "parameters": [
@@ -254,13 +313,21 @@
       "get": {
         "operationId": "getCaseStudies",
         "summary": "List client stores and case studies",
-        "description": "Return the live Shopify stores Dan Media built (Perform-Ex Automotive, Screenline Systems, Trailmaster Industries, Biamba), with the industry, the work done and a link to each. Use it when the user wants examples, proof of experience, or a portfolio; it does not cover prices or services.",
+        "description": "Return the live Shopify stores Dan Media built (Perform-Ex Automotive, Screenline Systems, Trailmaster Industries, Biamba), with the industry, the work done and a link to each. Use it when the user wants examples, proof of experience, or a portfolio; it does not cover prices or services. Paginated with limit and cursor: follow next_cursor (or the Link rel=\"next\" header) until it is null.",
         "tags": [
           "Agency"
         ],
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -305,11 +372,19 @@
                     "portfolio_page": {
                       "type": "string",
                       "description": "The portfolio section on the website."
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque cursor for the next page; pass it as the cursor parameter. null on the last page."
                     }
                   },
                   "required": [
                     "stores",
-                    "portfolio_page"
+                    "portfolio_page",
+                    "next_cursor"
                   ]
                 }
               }
@@ -317,22 +392,49 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
-        "parameters": []
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, from 1 to 50. Defaults to 50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ]
       }
     },
     "/search": {
       "get": {
         "operationId": "searchSite",
         "summary": "Search the website",
-        "description": "Full-text search across every page and blog guide on danmedia.co.il. Use it for open questions that the other tools do not answer directly (for example Israeli payment providers, SEO during a migration, B2B checkout). For prices use GET /pricing, for the service list use GET /services, and for example stores use GET /case-studies.",
+        "description": "Full-text search across every page and blog guide on danmedia.co.il. Use it for open questions that the other tools do not answer directly (for example Israeli payment providers, SEO during a migration, B2B checkout). For prices use GET /pricing, for the service list use GET /services, and for example stores use GET /case-studies. Paginated with limit and cursor: follow next_cursor (or the Link rel=\"next\" header) until it is null.",
         "tags": [
           "Content"
         ],
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -375,12 +477,20 @@
                         ]
                       },
                       "description": "Matching pages, best first."
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque cursor for the next page; pass it as the cursor parameter. null on the last page."
                     }
                   },
                   "required": [
                     "query",
                     "source",
-                    "results"
+                    "results",
+                    "next_cursor"
                   ]
                 }
               }
@@ -388,6 +498,9 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "parameters": [
@@ -405,12 +518,16 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Maximum number of results to return, from 1 to 10. Defaults to 5.",
+            "description": "Page size, from 1 to 10. Defaults to 5.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 10
+              "maximum": 10,
+              "default": 5
             }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
           }
         ]
       }
@@ -419,13 +536,21 @@
       "get": {
         "operationId": "searchDocs",
         "summary": "Search the Shopify guides",
-        "description": "Search Dan Media's published guides and site summary (llms.txt and every blog article) for passages that answer a question about Shopify in Israel: migrations, SEO, payments, invoices, shipping, checkout, B2B, automations, analytics. Returns the best passages with their source URL. Use GET /pages afterwards to read a whole page.",
+        "description": "Search Dan Media's published guides and site summary (llms.txt and every blog article) for passages that answer a question about Shopify in Israel: migrations, SEO, payments, invoices, shipping, checkout, B2B, automations, analytics. Returns the best passages with their source URL. Use GET /pages afterwards to read a whole page. Paginated with limit and cursor: follow next_cursor (or the Link rel=\"next\" header) until it is null.",
         "tags": [
           "Content"
         ],
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -468,12 +593,20 @@
                         ]
                       },
                       "description": "Matching pages, best first."
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Opaque cursor for the next page; pass it as the cursor parameter. null on the last page."
                     }
                   },
                   "required": [
                     "query",
                     "source",
-                    "results"
+                    "results",
+                    "next_cursor"
                   ]
                 }
               }
@@ -481,6 +614,9 @@
           },
           "400": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "parameters": [
@@ -498,12 +634,16 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Maximum number of passages to return, from 1 to 10. Defaults to 5.",
+            "description": "Page size, from 1 to 10. Defaults to 5.",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 10
+              "maximum": 10,
+              "default": 5
             }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
           }
         ]
       }
@@ -519,6 +659,14 @@
         "responses": {
           "200": {
             "description": "Success.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -551,6 +699,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "parameters": [
@@ -578,6 +729,14 @@
         "responses": {
           "200": {
             "description": "Test mode (dry_run, or the sandbox server): the input is valid and nothing was sent.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -645,6 +804,14 @@
           },
           "201": {
             "description": "The inquiry was sent.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -710,11 +877,55 @@
               }
             }
           },
+          "202": {
+            "description": "Accepted for asynchronous processing (request sent with Prefer: respond-async). Poll the job at the Location header.",
+            "headers": {
+              "Location": {
+                "description": "URL of the job: GET it until status is succeeded or failed.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "Preference-Applied": {
+                "description": "respond-async",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
           "400": {
             "$ref": "#/components/responses/Error"
           },
           "415": {
             "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           },
           "502": {
             "description": "The inquiry could not be delivered; the body says how to contact Dan Media directly.",
@@ -784,6 +995,14 @@
             }
           }
         },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/Prefer"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -838,17 +1057,78 @@
         }
       }
     },
+    "/jobs/{job_id}": {
+      "get": {
+        "operationId": "getJob",
+        "summary": "Get an async job",
+        "description": "Status and result of a job created by POST /inquiries with Prefer: respond-async. status is pending, succeeded or failed; while pending, retry after the Retry-After seconds. result holds the same body the synchronous call would have returned, and http_status its status code. Jobs are kept for 7 days.",
+        "tags": [
+          "Jobs"
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "description": "The job id from the 202 response.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job.",
+            "headers": {
+              "Retry-After": {
+                "description": "Present while the job is pending: seconds to wait before polling again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "operationId": "getApiIndex",
         "summary": "API index",
-        "description": "Lists the endpoints with their full URLs.",
+        "description": "Lists the endpoints with their full URLs, the rate limit and the deprecation policy.",
         "tags": [
           "Meta"
         ],
         "responses": {
           "200": {
             "description": "The endpoint list.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -856,12 +1136,159 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/ask": {
+      "servers": [
+        {
+          "url": "https://danmedia.co.il",
+          "description": "NLWeb endpoint at the site root"
+        }
+      ],
+      "get": {
+        "operationId": "nlwebAsk",
+        "summary": "NLWeb: ask in natural language",
+        "description": "NLWeb-compatible natural-language query over the Dan Media site and guides. Returns schema.org items ranked by relevance (mode=list). POST with the same fields as JSON also works. Responses are JSON, not streamed.",
+        "tags": [
+          "NLWeb"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "The question or keywords, in Hebrew or English.",
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "NLWeb mode. Only list is supported; summarize and generate fall back to list.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "list",
+                "summarize",
+                "generate"
+              ],
+              "default": "list"
+            }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": false,
+            "description": "Accepted for NLWeb compatibility; this endpoint only covers danmedia.co.il.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prev",
+            "in": "query",
+            "required": false,
+            "description": "Previous queries in the conversation (NLWeb). Accepted and ignored.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "streaming",
+            "in": "query",
+            "required": false,
+            "description": "Accepted for NLWeb compatibility; responses are always non-streaming JSON.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "NLWeb results.",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Link": {
+                "$ref": "#/components/headers/Link"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NlwebResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
     }
   },
   "components": {
+    "parameters": {
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque cursor from next_cursor of the previous page. Omit for the first page.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "A unique key (for example a UUID) per logical request. Retrying with the same key and body replays the first response for 24 hours instead of sending twice.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "Prefer": {
+        "name": "Prefer",
+        "in": "header",
+        "required": false,
+        "description": "Send respond-async to process the request as a job: the response is 202 with the job URL in Location.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "respond-async"
+          ]
+        }
+      }
+    },
+    "headers": {
+      "RateLimit-Policy": {
+        "description": "Rate limit policy (IETF RateLimit headers): \"default\";q=120;w=60.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Link": {
+        "description": "Links to this OpenAPI description (service-desc), the developer page (service-doc), the deprecation policy (sunset), and on paginated responses the next page (next).",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
     "schemas": {
       "Error": {
         "type": "object",
@@ -871,7 +1298,7 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "Machine-readable error code, for example invalid_argument or not_found."
+                "description": "Machine-readable error code, for example invalid_argument, not_found, rate_limited or idempotency_key_reused."
               },
               "message": {
                 "type": "string",
@@ -887,11 +1314,164 @@
         "required": [
           "error"
         ]
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Job id."
+          },
+          "operation": {
+            "type": "string",
+            "description": "The operation, for example submitInquiry."
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "production",
+              "sandbox"
+            ],
+            "description": "Where the job runs."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed"
+            ],
+            "description": "Job status."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the job was created."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last status change."
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "When finished: the body the synchronous call would have returned."
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "When finished: the status code the synchronous call would have returned."
+          },
+          "status_url": {
+            "type": "string",
+            "description": "In the 202 response: the URL to poll."
+          }
+        },
+        "required": [
+          "id",
+          "operation",
+          "environment",
+          "status",
+          "created_at",
+          "updated_at",
+          "result",
+          "http_status"
+        ]
+      },
+      "NlwebResponse": {
+        "type": "object",
+        "properties": {
+          "query_id": {
+            "type": "string",
+            "description": "Id of this query."
+          },
+          "query": {
+            "type": "string",
+            "description": "The query."
+          },
+          "_meta": {
+            "type": "object",
+            "description": "NLWeb metadata: response_type and version."
+          },
+          "results": {
+            "type": "array",
+            "description": "Matching items, best first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "URL of the item."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Title."
+                },
+                "site": {
+                  "type": "string",
+                  "description": "Site the item belongs to."
+                },
+                "score": {
+                  "type": "number",
+                  "description": "Relevance score."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Short passage that matches the query."
+                },
+                "schema_object": {
+                  "type": "object",
+                  "description": "The item as a schema.org object."
+                }
+              },
+              "required": [
+                "url",
+                "name",
+                "site",
+                "score",
+                "description",
+                "schema_object"
+              ]
+            }
+          }
+        },
+        "required": [
+          "query_id",
+          "query",
+          "_meta",
+          "results"
+        ]
       }
     },
     "responses": {
       "Error": {
         "description": "The request was rejected; the message explains how to fix it.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many requests.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimit-Policy"
+          }
+        },
         "content": {
           "application/json": {
             "schema": {

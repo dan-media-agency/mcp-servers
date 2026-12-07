@@ -23,6 +23,13 @@ The same data and actions as a plain JSON REST API, free and without an API key.
 curl -s 'https://danmedia.co.il/api/v1/pricing?service=migration'
 ```
 
+Conventions: rate limit 120 requests/60 s per client (`RateLimit-Policy`, `429` + `Retry-After`), `Idempotency-Key` on `POST /inquiries`, `Prefer: respond-async` for async jobs (`GET /jobs/{id}`), cursor pagination (`limit`, `cursor`, `next_cursor`), no authentication ([RFC 9728 metadata](https://danmedia.co.il/.well-known/oauth-protected-resource)), and a [deprecation policy](https://danmedia.co.il/developers#lifecycle).
+
+## More for agents
+
+- NLWeb: `https://danmedia.co.il/ask?query=...` (schema.org results as JSON)
+- Every page as Markdown: add `.md` (for example https://danmedia.co.il/pricing.md) or send `Accept: text/markdown`
+
 Official MCP Registry: [`il.co.danmedia/mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=il.co.danmedia) and `il.co.danmedia/docs`.
 
 ## Tools
