@@ -1,0 +1,76 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://danmedia.co.il/api/v1",
+      "service-desc": [
+        {
+          "href": "https://danmedia.co.il/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.1"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://danmedia.co.il/developers",
+          "type": "text/html"
+        }
+      ],
+      "service-meta": [
+        {
+          "href": "https://danmedia.co.il/.well-known/ai-catalog.json",
+          "type": "application/json"
+        }
+      ],
+      "sunset": [
+        {
+          "href": "https://danmedia.co.il/developers#lifecycle",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://danmedia.co.il/api/sandbox/v1",
+      "service-desc": [
+        {
+          "href": "https://danmedia.co.il/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.1"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://danmedia.co.il/developers",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://danmedia.co.il/ask",
+      "service-desc": [
+        {
+          "href": "https://danmedia.co.il/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.1"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://danmedia.co.il/developers#nlweb",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://danmedia.co.il/a2a",
+      "service-desc": [
+        {
+          "href": "https://danmedia.co.il/.well-known/agent-card.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://danmedia.co.il/developers#a2a",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

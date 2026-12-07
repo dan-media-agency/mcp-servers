@@ -1,0 +1,17 @@
+{
+  "resource": "https://danmedia.co.il/api/v1",
+  "resource_name": "Dan Media API",
+  "resource_documentation": "https://danmedia.co.il/developers#auth",
+  "authorization_servers": [
+    "https://danmedia.co.il"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "scopes_supported": [
+    "api"
+  ],
+  "resource_policy_uri": "https://danmedia.co.il/developers#auth",
+  "authorization_required": false,
+  "x-note": "Authentication is optional: requests without a token are served. An OAuth 2.0 client credentials token (POST https://danmedia.co.il/oauth/register, POST https://danmedia.co.il/oauth/token) only raises the rate limit to 600 per 60 seconds for that client."
+}

@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Dan Media API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "summary": "Services, prices, case studies, site and guide search, and project inquiries for Dan Media, a Shopify agency in Israel.",
-    "description": "Public REST API of Dan Media (דן מדיה), a Shopify agency in Israel. Free and open: no API key, sign-up or OAuth (see /.well-known/oauth-protected-resource). JSON in and out, CORS enabled.\n\n**Rate limits:** 120 requests per 60 seconds per client, and 5 real inquiry sends per 60 seconds. Every response carries RateLimit-Policy; over the limit you get 429 with Retry-After.\n\n**Idempotency:** send an Idempotency-Key header with POST /inquiries. Retries with the same key and body replay the first response for 24 hours (Idempotent-Replayed: true); the same key with a different body gets 422.\n\n**Async jobs:** send Prefer: respond-async with POST /inquiries to get 202 Accepted and a job URL in Location; GET /jobs/{job_id} until it has finished.\n\n**Pagination:** list and search endpoints take limit and cursor and return next_cursor (null on the last page) and a Link rel=\"next\" header.\n\n**Test environment:** the sandbox server (/api/sandbox/v1) has the same endpoints, but POST /inquiries never sends anything; on the production server, \"dry_run\": true does the same.\n\n**Versioning and deprecation:** /api/v1 is stable and nothing is deprecated. If an endpoint is ever retired it will carry Deprecation and Sunset headers (RFC 9745, RFC 8594) at least 6 months before removal; every response links to the policy with Link rel=\"sunset\" (https://danmedia.co.il/developers#lifecycle).\n\nPOST /inquiries contacts a real business: show the user the exact details and get their confirmation before sending.\n\nThe same capabilities are available as MCP servers (https://danmedia.co.il/mcp and https://danmedia.co.il/mcp/docs) and as an NLWeb endpoint (/ask). Every page is also available as Markdown: send Accept: text/markdown, or add .md to the path (for example /pricing.md).",
+    "description": "Public REST API of Dan Media (דן מדיה), a Shopify agency in Israel. Free and open: no API key or sign-up needed. JSON in and out, CORS enabled.\n\n**Authentication (optional):** none is required. Clients that want their own rate limit (600 requests per 60 seconds instead of 120 per IP) can register at POST /oauth/register and use the OAuth 2.0 client credentials grant at POST /oauth/token, then send Authorization: Bearer <token>. An invalid or expired token gets 401 with WWW-Authenticate. Metadata: /.well-known/oauth-authorization-server and /.well-known/oauth-protected-resource/api/v1.\n\n**Rate limits:** 120 requests per 60 seconds per client, and 5 real inquiry sends per 60 seconds. Every response carries RateLimit-Policy; over the limit you get 429 with Retry-After.\n\n**Idempotency:** send an Idempotency-Key header with POST /inquiries. Retries with the same key and body replay the first response for 24 hours (Idempotent-Replayed: true); the same key with a different body gets 422.\n\n**Async jobs:** send Prefer: respond-async with POST /inquiries to get 202 Accepted and a job URL in Location; GET /jobs/{job_id} until it has finished.\n\n**Pagination:** list and search endpoints take limit and cursor and return next_cursor (null on the last page) and a Link rel=\"next\" header.\n\n**Test environment:** the sandbox server (/api/sandbox/v1) has the same endpoints, but POST /inquiries never sends anything; on the production server, \"dry_run\": true does the same.\n\n**Versioning and deprecation:** /api/v1 is stable and nothing is deprecated. If an endpoint is ever retired it will carry Deprecation and Sunset headers (RFC 9745, RFC 8594) at least 6 months before removal; every response links to the policy with Link rel=\"sunset\" (https://danmedia.co.il/developers#lifecycle).\n\nPOST /inquiries contacts a real business: show the user the exact details and get their confirmation before sending.\n\nThe same capabilities are available as MCP servers (https://danmedia.co.il/mcp and https://danmedia.co.il/mcp/docs), as an A2A agent (https://danmedia.co.il/a2a, card at /.well-known/agent-card.json) and as an NLWeb endpoint (/ask, JSON or streamed). Every page is also available as Markdown: send Accept: text/markdown, or add .md to the path (for example /pricing.md).",
     "contact": {
       "name": "Dan Media",
       "url": "https://danmedia.co.il/developers",
@@ -27,14 +27,28 @@
   "servers": [
     {
       "url": "https://danmedia.co.il/api/v1",
-      "description": "Production"
+      "description": "Production",
+      "x-environment": "production"
     },
     {
       "url": "https://danmedia.co.il/api/sandbox/v1",
-      "description": "Sandbox test environment: POST /inquiries never sends anything"
+      "description": "Sandbox test environment: the same endpoints and data, but POST /inquiries never sends anything (responses say test_mode: true and carry X-Environment: sandbox). Use it to build and test integrations; no sign-up needed.",
+      "x-environment": "sandbox",
+      "x-sandbox": true
     }
   ],
-  "security": [],
+  "x-sandbox": {
+    "url": "https://danmedia.co.il/api/sandbox/v1",
+    "description": "Full test environment. Also: \"dry_run\": true on POST /inquiries in production, the MCP sandbox at https://danmedia.co.il/mcp/sandbox and the A2A sandbox at https://danmedia.co.il/a2a/sandbox."
+  },
+  "security": [
+    {},
+    {
+      "oauth2": [
+        "api"
+      ]
+    }
+  ],
   "tags": [
     {
       "name": "Agency",
@@ -911,6 +925,9 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
           "415": {
             "$ref": "#/components/responses/Error"
           },
@@ -1051,10 +1068,41 @@
                   "email"
                 ],
                 "additionalProperties": false
+              },
+              "examples": {
+                "sandbox_test": {
+                  "summary": "Test against the sandbox server (nothing is sent)",
+                  "value": {
+                    "name": "Test User",
+                    "phone": "050-123-4567",
+                    "email": "test@example.com",
+                    "message": "Migration from WooCommerce"
+                  }
+                },
+                "dry_run": {
+                  "summary": "Validate in production without sending",
+                  "value": {
+                    "name": "Test User",
+                    "phone": "050-123-4567",
+                    "email": "test@example.com",
+                    "dry_run": true
+                  }
+                }
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "https://danmedia.co.il/api/v1",
+            "description": "Production: sends a real inquiry unless dry_run is true"
+          },
+          {
+            "url": "https://danmedia.co.il/api/sandbox/v1",
+            "description": "Sandbox: never sends",
+            "x-sandbox": true
+          }
+        ]
       }
     },
     "/jobs/{job_id}": {
@@ -1153,7 +1201,7 @@
       "get": {
         "operationId": "nlwebAsk",
         "summary": "NLWeb: ask in natural language",
-        "description": "NLWeb-compatible natural-language query over the Dan Media site and guides. Returns schema.org items ranked by relevance (mode=list). POST with the same fields as JSON also works. Responses are JSON, not streamed.",
+        "description": "NLWeb-compatible natural-language query over the Dan Media site and guides. Returns schema.org items ranked by relevance (mode=list). POST with the same fields as JSON also works. With streaming=true (or Accept: text/event-stream) the results arrive as Server-Sent Events.",
         "tags": [
           "NLWeb"
         ],
@@ -1205,9 +1253,13 @@
             "name": "streaming",
             "in": "query",
             "required": false,
-            "description": "Accepted for NLWeb compatibility; responses are always non-streaming JSON.",
+            "description": "true streams the answer as Server-Sent Events (begin-nlweb-response, result_batch, end-nlweb-response); also chosen by Accept: text/event-stream. Default: one JSON response.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],
@@ -1227,6 +1279,12 @@
                 "schema": {
                   "$ref": "#/components/schemas/NlwebResponse"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-Sent Events, each data line a JSON object with message_type begin-nlweb-response, result_batch (with results) or end-nlweb-response."
+                }
               }
             }
           },
@@ -1241,6 +1299,20 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "description": "Optional. The API is public; a token only gives the client its own rate limit of 600 requests per 60 seconds. Register at POST https://danmedia.co.il/oauth/register (RFC 7591), then get a token with the client credentials grant.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://danmedia.co.il/oauth/token",
+            "scopes": {
+              "api": "Use the Dan Media API with a per-client rate limit."
+            }
+          }
+        }
+      }
+    },
     "parameters": {
       "Cursor": {
         "name": "cursor",

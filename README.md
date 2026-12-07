@@ -2,7 +2,7 @@
 
 Public, remote [Model Context Protocol](https://modelcontextprotocol.io) servers for **[Dan Media](https://danmedia.co.il)**, a Shopify agency in Israel (store builds, migrations, B2B, Checkout Extensions and AI-agent readiness).
 
-Free and open: no API key, no sign-up, no OAuth. Transport: Streamable HTTP (stateless JSON-RPC 2.0).
+Free and open: no API key, no sign-up, no OAuth needed. Transport: Streamable HTTP (stateless JSON-RPC 2.0).
 
 | Server | Endpoint | What it does |
 |---|---|---|
@@ -27,7 +27,12 @@ Conventions: rate limit 120 requests/60 s per client (`RateLimit-Policy`, `429` 
 
 ## More for agents
 
-- NLWeb: `https://danmedia.co.il/ask?query=...` (schema.org results as JSON)
+- A2A agent: `https://danmedia.co.il/a2a` (JSON-RPC, streaming, tasks); agent card at https://danmedia.co.il/.well-known/agent-card.json (copy in [`a2a/`](a2a))
+- Agent Skills: [`skills/`](skills), also at https://danmedia.co.il/.well-known/skills/index.json
+- How to work with Dan Media as an agent: [`AGENTS.md`](AGENTS.md)
+- Optional OAuth 2.0 client credentials for a higher rate limit: https://danmedia.co.il/.well-known/oauth-authorization-server
+
+- NLWeb: `https://danmedia.co.il/ask?query=...` (schema.org results as JSON, or Server-Sent Events with `streaming=true`)
 - Every page as Markdown: add `.md` (for example https://danmedia.co.il/pricing.md) or send `Accept: text/markdown`
 
 Official MCP Registry: [`il.co.danmedia/mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=il.co.danmedia) and `il.co.danmedia/docs`.

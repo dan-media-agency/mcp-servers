@@ -1,0 +1,146 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Dan Media agent",
+  "description": "Agent of Dan Media (דן מדיה), a Shopify agency in Israel: prices, services, case studies, answers from its Shopify guides, and project inquiries. Rule-based and deterministic (no LLM): send a text question, or a DataPart {\"skill\": \"<id>\", ...arguments}. Free and public, no authentication. Test environment: https://danmedia.co.il/a2a/sandbox.",
+  "url": "https://danmedia.co.il/a2a",
+  "preferredTransport": "JSONRPC",
+  "additionalInterfaces": [
+    {
+      "url": "https://danmedia.co.il/a2a",
+      "transport": "JSONRPC"
+    }
+  ],
+  "version": "1.0.0",
+  "iconUrl": "https://danmedia.co.il/assets/brand/favicon-192.png",
+  "documentationUrl": "https://danmedia.co.il/developers#a2a",
+  "provider": {
+    "organization": "Dan Media",
+    "url": "https://danmedia.co.il"
+  },
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "get_pricing",
+      "name": "Shopify pricing",
+      "description": "Starting prices in ILS (before VAT) for a custom Shopify store build and for migrating a store to Shopify, with what is included.",
+      "tags": [
+        "pricing",
+        "shopify",
+        "quote"
+      ],
+      "examples": [
+        "How much does a Shopify store cost?",
+        "כמה עולה מעבר מ-WooCommerce ל-Shopify?",
+        "{\"skill\": \"get_pricing\", \"service\": \"migration\"}"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "list_services",
+      "name": "Agency services",
+      "description": "Every service Dan Media offers (store builds, migrations, themes, apps and checkout, Israeli integrations, automations, SEO and AEO) with links and contact details.",
+      "tags": [
+        "services",
+        "shopify",
+        "agency"
+      ],
+      "examples": [
+        "What services do you offer?",
+        "אילו שירותים אתם נותנים?"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "get_case_studies",
+      "name": "Case studies",
+      "description": "Live Shopify stores Dan Media built, with the industry and the work done.",
+      "tags": [
+        "portfolio",
+        "case-studies"
+      ],
+      "examples": [
+        "Show me stores you built",
+        "תראו לי חנויות שבניתם"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "search_guides",
+      "name": "Shopify guides for Israel",
+      "description": "Answers questions about Shopify in Israel from Dan Media's guides: migrations, SEO and 301 redirects, Israeli payments, invoices and shipping, checkout, B2B, automations. Returns the best passages with their source URLs.",
+      "tags": [
+        "shopify",
+        "israel",
+        "guides",
+        "search"
+      ],
+      "examples": [
+        "How do I keep SEO when moving to Shopify?",
+        "איך מחברים חשבוניות ל-Shopify?"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "id": "submit_project_inquiry",
+      "name": "Send a project inquiry",
+      "description": "Sends the user's project inquiry to Dan Media (they reply within 24 hours). Needs a DataPart with name, phone, email (optional store_url, platform, message) and \"user_confirmed\": true after the user approved the exact details. On /a2a/sandbox, or with \"dry_run\": true, nothing is sent.",
+      "tags": [
+        "inquiry",
+        "lead",
+        "contact"
+      ],
+      "examples": [
+        "{\"skill\": \"submit_project_inquiry\", \"name\": \"Dana Cohen\", \"phone\": \"050-123-4567\", \"email\": \"dana@example.com\", \"message\": \"Migration from WooCommerce\", \"user_confirmed\": true}"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "text/plain",
+        "application/json"
+      ]
+    }
+  ],
+  "supportsAuthenticatedExtendedCard": false
+}

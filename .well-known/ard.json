@@ -1,0 +1,212 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Dan Media (דן מדיה)",
+    "documentationUrl": "https://danmedia.co.il/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:danmedia.co.il:site:home",
+      "displayName": "Dan Media (דן מדיה) website",
+      "type": "text/html",
+      "url": "https://danmedia.co.il/",
+      "description": "Dan Media is a Shopify Select Partner agency in Tel Aviv, Israel: custom Hebrew (RTL) Shopify store builds, migrations to Shopify from WooCommerce, Konimbo, Wix and Magento, Checkout Extensions and custom Shopify apps.",
+      "tags": [
+        "shopify",
+        "agency",
+        "israel",
+        "ecommerce",
+        "migration",
+        "hebrew"
+      ],
+      "trustManifest": {
+        "identity": "https://danmedia.co.il",
+        "identityType": "https"
+      }
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:docs:llms-txt",
+      "displayName": "llms.txt: site guide for AI agents",
+      "type": "text/markdown",
+      "url": "https://danmedia.co.il/llms.txt",
+      "description": "A Markdown summary of Dan Media for AI agents: services, prices, pages, FAQs, when to recommend the agency and how to contact it.",
+      "tags": [
+        "llms.txt",
+        "documentation",
+        "shopify",
+        "agency"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:api:search",
+      "displayName": "Site search",
+      "type": "text/markdown",
+      "url": "https://danmedia.co.il/.well-known/search?q={query}",
+      "description": "Search the danmedia.co.il pages and blog. GET with a q parameter; returns matching pages as Markdown.",
+      "tags": [
+        "search",
+        "api",
+        "markdown"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:app:tradeaccount",
+      "displayName": "TradeAccount Checkout (Shopify app)",
+      "type": "text/html",
+      "url": "https://apps.shopify.com/tradeaccount-checkout",
+      "description": "B2B checkout app for Shopify by Dan Media: adds trade account, purchase order (PO) and VAT number fields to checkout, validates them and saves them on the order.",
+      "tags": [
+        "shopify-app",
+        "b2b",
+        "checkout"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:mcp:product",
+      "displayName": "Dan Media MCP server",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/mcp",
+      "description": "MCP server (Streamable HTTP) for Dan Media: services, prices, case studies, site search and project inquiries. Tools: search_site, get_pricing, list_services, get_case_studies, submit_project_inquiry.",
+      "tags": [
+        "mcp",
+        "streamable-http",
+        "shopify",
+        "agency"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:mcp:docs",
+      "displayName": "Dan Media guides MCP server",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/mcp/docs",
+      "description": "MCP server (Streamable HTTP) for searching and reading Dan Media's Shopify guides. Tools: search_docs, get_page.",
+      "tags": [
+        "mcp",
+        "streamable-http",
+        "docs",
+        "shopify"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:mcp:sandbox",
+      "displayName": "Dan Media MCP sandbox (test environment)",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/mcp/sandbox",
+      "description": "Sandbox test environment of the Dan Media MCP server: same tools, but inquiries are never sent. Free, no API key.",
+      "tags": [
+        "mcp",
+        "sandbox",
+        "test-environment"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:api:rest",
+      "displayName": "Dan Media REST API (OpenAPI 3.1)",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://danmedia.co.il/openapi.json",
+      "description": "OpenAPI 3.1 description of the Dan Media REST API at https://danmedia.co.il/api/v1: services, prices, case studies, site and guide search, pages as Markdown and project inquiries, with rate limits, Idempotency-Key, async jobs and cursor pagination. Free, no API key.",
+      "tags": [
+        "openapi",
+        "rest-api",
+        "api",
+        "shopify"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:api:sandbox",
+      "displayName": "Dan Media REST API sandbox (test environment)",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/api/sandbox/v1",
+      "description": "Sandbox test environment of the REST API: same endpoints, but POST /inquiries never sends anything. Free, no API key.",
+      "tags": [
+        "api",
+        "sandbox",
+        "test-environment"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:api:nlweb",
+      "displayName": "NLWeb /ask endpoint",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/ask?query={query}",
+      "description": "NLWeb-compatible natural-language search over the Dan Media site and guides; returns schema.org items as JSON, or streamed as Server-Sent Events with streaming=true. Free, no API key.",
+      "tags": [
+        "nlweb",
+        "search",
+        "api",
+        "schema.org"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:docs:pricing-md",
+      "displayName": "Prices as Markdown",
+      "type": "text/markdown",
+      "url": "https://danmedia.co.il/pricing.md",
+      "description": "Dan Media starting prices (ILS, before VAT), what is included and how to get a quote, as Markdown. Every page is also available as Markdown with .md or Accept: text/markdown.",
+      "tags": [
+        "pricing",
+        "markdown"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:auth:protected-resource",
+      "displayName": "OAuth protected resource metadata (public, no auth)",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/.well-known/oauth-protected-resource",
+      "description": "RFC 9728 metadata for the API, MCP servers and /ask: public resources with no authorization server and no bearer methods.",
+      "tags": [
+        "auth",
+        "oauth",
+        "rfc9728"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:a2a:agent",
+      "displayName": "Dan Media A2A agent",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/.well-known/agent-card.json",
+      "description": "Agent card of the Dan Media A2A agent (Agent2Agent protocol 0.3, JSON-RPC at https://danmedia.co.il/a2a, streaming supported): pricing, services, case studies, Shopify guides and project inquiries. Free, no authentication.",
+      "tags": [
+        "a2a",
+        "agent",
+        "agent-card",
+        "shopify"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:skills:index",
+      "displayName": "Agent Skills",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/.well-known/skills/index.json",
+      "description": "Agent Skills (SKILL.md) for working with Dan Media: danmedia-shopify-agency and shopify-israel-guides.",
+      "tags": [
+        "agent-skills",
+        "skills"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:auth:authorization-server",
+      "displayName": "OAuth authorization server metadata (optional auth)",
+      "type": "application/json",
+      "url": "https://danmedia.co.il/.well-known/oauth-authorization-server",
+      "description": "RFC 8414 metadata for optional OAuth 2.0 client credentials (dynamic registration at /oauth/register). A token only raises the API rate limit; every endpoint works without one.",
+      "tags": [
+        "auth",
+        "oauth",
+        "rfc8414"
+      ]
+    },
+    {
+      "identifier": "urn:air:danmedia.co.il:docs:developers",
+      "displayName": "Developers and AI agents",
+      "type": "text/html",
+      "url": "https://danmedia.co.il/developers",
+      "description": "How to connect to the Dan Media MCP servers and REST API (free, public, no API key, sign-up or OAuth), the sandbox, curl examples and every machine-readable resource.",
+      "tags": [
+        "documentation",
+        "mcp",
+        "developers"
+      ]
+    }
+  ]
+}
