@@ -30,3 +30,11 @@ Dan Media (דן מדיה) is a Shopify agency in Israel. Everything below is pub
 - `server-cards/`, `.well-known/`: copies of the discovery files. `llms.txt`: copy of the site guide.
 
 The live files on danmedia.co.il are the source of truth; these copies are refreshed when they change. Developer page: https://danmedia.co.il/developers
+
+## npm packages
+
+- `@danmedia/sdk` (npm/sdk): API client. Inquiries: `dm.submitInquiry(data, { dryRun: true })` validates without sending.
+- `@danmedia/cli` (npm/cli): `danmedia` command. `danmedia inquiry` always shows the submission and asks for confirmation.
+- `@danmedia/mcp` (npm-package): stdio bridge to https://danmedia.co.il/mcp.
+
+Never send a real inquiry without the user's explicit confirmation. Use `--sandbox` / `{ sandbox: true }` for tests.

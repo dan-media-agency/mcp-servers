@@ -1,0 +1,41 @@
+{
+  "name": "@danmedia/mcp",
+  "version": "1.0.2",
+  "description": "Dan Media MCP server (Shopify agency, Israel): services, ILS pricing, case studies, Shopify guides and project inquiries. Stdio bridge to https://danmedia.co.il/mcp, no API key needed.",
+  "mcpName": "il.co.danmedia/mcp",
+  "bin": {
+    "danmedia-mcp": "bin/danmedia-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "shopify",
+    "shopify-agency",
+    "israel",
+    "hebrew",
+    "ai-agents"
+  ],
+  "homepage": "https://danmedia.co.il/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dan-media-agency/mcp-servers.git",
+    "directory": "npm-package"
+  },
+  "bugs": {
+    "url": "https://github.com/dan-media-agency/mcp-servers/issues"
+  },
+  "author": "Dan Media <hello@danmedia.co.il> (https://danmedia.co.il)",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

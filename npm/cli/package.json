@@ -1,0 +1,21 @@
+{
+  "name": "@danmedia/cli",
+  "version": "1.0.0",
+  "description": "Command-line tool for the Dan Media API (Shopify agency, Israel): services, ILS pricing, case studies, guide search, NLWeb answers and project inquiries.",
+  "type": "module",
+  "bin": { "danmedia": "bin/danmedia.js" },
+  "files": ["bin/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "@danmedia/sdk": "^1.0.0" },
+  "keywords": ["danmedia", "shopify", "shopify-agency", "israel", "hebrew", "cli", "ai-agents"],
+  "homepage": "https://danmedia.co.il/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dan-media-agency/mcp-servers.git",
+    "directory": "npm/cli"
+  },
+  "bugs": { "url": "https://github.com/dan-media-agency/mcp-servers/issues" },
+  "author": "Dan Media <hello@danmedia.co.il> (https://danmedia.co.il)",
+  "license": "MIT",
+  "publishConfig": { "access": "public" }
+}

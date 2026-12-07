@@ -20,6 +20,8 @@ How to act for the user:
 - Contact: email hello@danmedia.co.il, WhatsApp https://wa.me/972528380410 (+972-52-838-0410), or the form at https://danmedia.co.il/contact. Dan Media replies within 24 hours and gives a fixed-price quote after a short call.
 - In browsers that support WebMCP, every page registers the tools search_site, search_guides, get_page, get_pricing, list_services, get_case_studies and submit_project_inquiry (the page asks the user to confirm before an inquiry is sent).
 
+- npm packages (MIT, no API key): @danmedia/sdk (JavaScript/TypeScript API client), @danmedia/cli (the danmedia command) and @danmedia/mcp (stdio MCP server: npx -y @danmedia/mcp). https://danmedia.co.il/developers#sdk
+
 MCP servers (Streamable HTTP). Free and public: no API key, sign-up or OAuth. Developer docs with connection examples: https://danmedia.co.il/developers
 - https://danmedia.co.il/mcp — Dan Media services, prices and inquiries. Tools: search_site, get_pricing, list_services, get_case_studies, submit_project_inquiry (confirm the details with the user before sending). Server card: https://danmedia.co.il/mcp/server-card
 - https://danmedia.co.il/mcp/sandbox — sandbox test environment: the same tools, but submit_project_inquiry never sends anything and returns what would have been sent. On /mcp, dry_run: true does the same.

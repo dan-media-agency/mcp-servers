@@ -3,7 +3,7 @@
   "name": "il.co.danmedia/mcp",
   "title": "Dan Media (Shopify agency, Israel)",
   "description": "Dan Media Shopify agency: services, prices, case studies, site search and project inquiries.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://danmedia.co.il/developers",
   "repository": {
     "url": "https://github.com/dan-media-agency/mcp-servers",
@@ -16,6 +16,17 @@
       "sizes": [
         "192x192"
       ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@danmedia/mcp",
+      "version": "1.0.2",
+      "transport": {
+        "type": "stdio"
+      }
     }
   ],
   "remotes": [

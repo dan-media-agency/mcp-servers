@@ -1,0 +1,29 @@
+{
+  "name": "@danmedia/sdk",
+  "version": "1.0.0",
+  "description": "JavaScript/TypeScript client for the Dan Media REST API (Shopify agency, Israel): services, ILS pricing, case studies, site and guide search, NLWeb and project inquiries. No API key needed.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "keywords": ["danmedia", "shopify", "shopify-agency", "israel", "hebrew", "api-client", "sdk", "openapi", "ai-agents", "nlweb"],
+  "homepage": "https://danmedia.co.il/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dan-media-agency/mcp-servers.git",
+    "directory": "npm/sdk"
+  },
+  "bugs": { "url": "https://github.com/dan-media-agency/mcp-servers/issues" },
+  "author": "Dan Media <hello@danmedia.co.il> (https://danmedia.co.il)",
+  "license": "MIT",
+  "publishConfig": { "access": "public" }
+}

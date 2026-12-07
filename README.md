@@ -74,6 +74,30 @@ Any MCP client (JSON config):
 }
 ```
 
+## npm packages
+
+| Package | What it is | Source |
+| --- | --- | --- |
+| [`@danmedia/sdk`](https://www.npmjs.com/package/@danmedia/sdk) | JavaScript/TypeScript client for the REST API | [npm/sdk](npm/sdk) |
+| [`@danmedia/cli`](https://www.npmjs.com/package/@danmedia/cli) | The `danmedia` command-line tool | [npm/cli](npm/cli) |
+| [`@danmedia/mcp`](https://www.npmjs.com/package/@danmedia/mcp) | The MCP server over stdio (`npx -y @danmedia/mcp`) | [npm-package](npm-package) |
+
+```bash
+npm install @danmedia/sdk
+npx @danmedia/cli pricing migration
+npx -y @danmedia/mcp            # stdio MCP server; add "docs" or "sandbox" to pick a server
+```
+
+Stdio config for clients that cannot connect to remote servers:
+
+```json
+{
+  "mcpServers": {
+    "danmedia": { "command": "npx", "args": ["-y", "@danmedia/mcp"] }
+  }
+}
+```
+
 ## Try it with curl
 
 ```bash
